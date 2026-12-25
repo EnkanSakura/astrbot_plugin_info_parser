@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=680" />
+<style>
+{{ base_css }}
+body { background: #ffffff; color: #333333; }
+.card { background: #ffffff; border-top: 5px solid #e6162d; padding: 18px 22px; }
+.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.brand { color: #e6162d; font-size: 17px; font-weight: 800; }
+.type-pill { background: #fff1f0; color: #e6162d; font-size: 12px; font-weight: 600; padding: 2px 10px; border-radius: 999px; }
+.author-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+.author-name { font-size: 16px; font-weight: 700; color: #ff8200; }
+.author-sub { font-size: 12px; color: #939393; }
+.body-text { font-size: 15px; color: #222; line-height: 1.7; margin-bottom: 14px; }
+.cover-wrap { border-radius: 8px; margin-bottom: 14px; background: #f8fafc; }
+.cover-img { max-height: 620px; object-fit: contain; }
+.specs-row, .tags-row { margin-bottom: 12px; }
+.chip-spec { background: #f5f5f5; color: #666; }
+.chip-tag { background: #fff7ed; color: #ea580c; }
+.summary-box { background: #fff8f0; border: 1px solid #ffe2bf; color: #7c2d12; margin-bottom: 12px; }
+.stats-row { justify-content: space-around; padding: 10px 0; border-top: 1px solid #f2f2f2; border-bottom: 1px solid #f2f2f2; margin-bottom: 12px; }
+.stat-label { color: #939393; font-size: 13px; }
+.stat-value { color: #333; font-weight: 700; font-size: 14px; }
+.section-title { font-size: 12px; color: #939393; font-weight: 700; margin-bottom: 8px; }
+.comment-author { color: #eb7350; font-weight: 700; }
+.comment-meta { color: #939393; }
+.footer-url { margin-top: 12px; color: #939393; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <div class="brand">微博</div>
+    <span class="type-pill">{{ content_type }}</span>
+  </div>
+  {% if show_basic_info and author_name %}
+  <div class="author-bar">
+    {% if author_avatar %}<img class="avatar" src="{{ author_avatar }}" />{% else %}<div class="avatar-fallback" style="background:#e6162d;">{{ author_name[:1] }}</div>{% endif %}
+    <div>
+      <div class="author-name">{{ author_name }}{% if author_badge %} · {{ author_badge }}{% endif %}</div>
+      <div class="author-sub">{{ publish_time }}{% if extra.source %} · 来自 {{ extra.source }}{% endif %}</div>
+    </div>
+  </div>
+  {% endif %}
+  {% if show_basic_info and title %}<div class="title" style="font-size:17px;margin-bottom:8px;">{{ title }}</div>{% endif %}
+  {% if show_body_preview and body %}<div class="body-text">{{ body }}</div>{% endif %}
+  {% if show_basic_info and cover_image %}<div class="cover-wrap"><img class="cover-img" src="{{ cover_image }}" /></div>{% endif %}
+  {% if show_specs and specs %}<div class="specs-row">{% for sp in specs %}<span class="chip chip-spec">{{ sp.label }}: {{ sp.value }}</span>{% endfor %}</div>{% endif %}
+  {% if show_specs and tags %}<div class="tags-row">{% for t in tags %}<span class="chip chip-tag">#{{ t }}#</span>{% endfor %}</div>{% endif %}
+  {% if summary_text %}<div class="summary-box"><strong>AI 摘要：</strong>{{ summary_text }}</div>{% endif %}
+  {% if show_basic_info and stats %}
+  <div class="stats-row">{% for s in stats %}<div class="stat-item"><span class="stat-label">{{ s.label }}</span><span class="stat-value">{{ s.value }}</span></div>{% endfor %}</div>
+  {% endif %}
+  {% if show_hot_comments and comments %}
+  <div>
+    <div class="section-title">热门评论</div>
+    <div class="comments-section">
+      {% for c in comments %}
+      <div class="comment-item">
+        {% if c.avatar %}<img class="comment-avatar" src="{{ c.avatar }}" />{% endif %}
+        <div class="comment-body">
+          <div class="comment-meta"><span class="comment-author">{{ c.author }}</span><span>{{ c.likes }}</span></div>
+          <div class="comment-text">{{ c.text }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+  <div class="footer-url">{{ url }}</div>
+</div>
+</body>
+</html>

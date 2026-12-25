@@ -1,0 +1,88 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=680" />
+<style>
+{{ base_css }}
+body { background: #161823; color: #f8fafc; }
+.card { background: linear-gradient(180deg, #1d1f2b 0%, #161823 100%); border-top: 5px solid #fe2c55; padding: 20px 22px 18px; }
+.stripe { height: 3px; background: linear-gradient(90deg, #25f4ee 0%, #fe2c55 100%); border-radius: 99px; margin-bottom: 14px; }
+.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+.brand { font-size: 18px; font-weight: 800; color: #ffffff; letter-spacing: 0.5px; }
+.brand span { color: #25f4ee; }
+.type-pill { background: rgba(254,44,85,0.18); color: #ff6b86; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 999px; }
+.cover-wrap { border-radius: 12px; margin-bottom: 14px; border: 1px solid rgba(255,255,255,0.08); }
+.duration-pill { position: absolute; right: 10px; bottom: 10px; background: rgba(0,0,0,0.75); color: #25f4ee; font-size: 12px; padding: 2px 8px; border-radius: 6px; font-weight: 600; }
+.title { font-size: 19px; color: #ffffff; margin-bottom: 12px; line-height: 1.4; }
+.author-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.author-name { font-size: 15px; font-weight: 700; color: #fff; }
+.author-sub { font-size: 12px; color: #9ca3af; }
+.stats-row { background: rgba(255,255,255,0.06); padding: 10px 14px; border-radius: 10px; gap: 16px; margin-bottom: 12px; }
+.stat-label { color: #9ca3af; font-size: 12px; }
+.stat-value { color: #25f4ee; font-weight: 700; font-size: 14px; }
+.specs-row, .tags-row { margin-bottom: 12px; }
+.chip-spec { background: rgba(255,255,255,0.1); color: #e5e7eb; }
+.chip-tag { background: rgba(37,244,238,0.12); color: #25f4ee; }
+.body-text { font-size: 14px; color: #d1d5db; margin-bottom: 14px; }
+.summary-box { background: rgba(254,44,85,0.12); border: 1px solid rgba(254,44,85,0.3); color: #ffe4ea; margin-bottom: 14px; }
+.comments-box { border-top: 1px solid rgba(255,255,255,0.1); padding-top: 12px; }
+.section-title { font-size: 13px; color: #9ca3af; font-weight: 700; margin-bottom: 8px; }
+.comment-author { color: #25f4ee; font-weight: 700; }
+.comment-meta { color: #9ca3af; }
+.comment-text { color: #f3f4f6; }
+.footer-url { margin-top: 12px; color: #9ca3af; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <div class="brand">抖<span>音</span> Douyin</div>
+    <span class="type-pill">{{ content_type }}</span>
+  </div>
+  <div class="stripe"></div>
+  {% if show_basic_info %}
+    {% if cover_image %}
+    <div class="cover-wrap">
+      <img class="cover-img" src="{{ cover_image }}" />
+      {% if extra.duration %}<span class="duration-pill">{{ extra.duration }}</span>{% endif %}
+    </div>
+    {% endif %}
+    {% if title %}<div class="title">{{ title }}</div>{% endif %}
+    {% if author_name %}
+    <div class="author-bar">
+      {% if author_avatar %}<img class="avatar" src="{{ author_avatar }}" />{% else %}<div class="avatar-fallback" style="background:#fe2c55;">{{ author_name[:1] }}</div>{% endif %}
+      <div>
+        <div class="author-name">@{{ author_name }}</div>
+        <div class="author-sub">{{ publish_time }}</div>
+      </div>
+    </div>
+    {% endif %}
+    {% if stats %}
+    <div class="stats-row">{% for s in stats %}<div class="stat-item"><span class="stat-label">{{ s.label }}</span><span class="stat-value">{{ s.value }}</span></div>{% endfor %}</div>
+    {% endif %}
+  {% endif %}
+  {% if show_specs and specs %}<div class="specs-row">{% for sp in specs %}<span class="chip chip-spec">{{ sp.label }}: {{ sp.value }}</span>{% endfor %}</div>{% endif %}
+  {% if show_specs and tags %}<div class="tags-row">{% for t in tags %}<span class="chip chip-tag">#{{ t }}</span>{% endfor %}</div>{% endif %}
+  {% if show_body_preview and body %}<div class="body-text">{{ body }}</div>{% endif %}
+  {% if summary_text %}<div class="summary-box"><strong>AI 摘要：</strong>{{ summary_text }}</div>{% endif %}
+  {% if show_hot_comments and comments %}
+  <div class="comments-box">
+    <div class="section-title">精选评论</div>
+    <div class="comments-section">
+      {% for c in comments %}
+      <div class="comment-item">
+        {% if c.avatar %}<img class="comment-avatar" src="{{ c.avatar }}" />{% endif %}
+        <div class="comment-body">
+          <div class="comment-meta"><span class="comment-author">{{ c.author }}</span><span>{{ c.likes }}</span></div>
+          <div class="comment-text">{{ c.text }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+  <div class="footer-url">{{ url }}</div>
+</div>
+</body>
+</html>

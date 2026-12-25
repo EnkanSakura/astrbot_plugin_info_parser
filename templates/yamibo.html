@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=680" />
+<style>
+{{ base_css }}
+body { background: #fdf5f7; color: #3a2d33; }
+.card { background: #fffdfb; border: 1px solid #f0cfd9; border-top: 5px solid #d96b8a; }
+.header { background: linear-gradient(90deg, #fff0f4 0%, #fce4ec 100%); border-bottom: 1px solid #f3d1dc; padding: 13px 20px; display: flex; justify-content: space-between; align-items: center; }
+.brand { color: #b84468; font-size: 16px; font-weight: 800; letter-spacing: 0.4px; }
+.forum-badge { background: #d96b8a; color: #ffffff; font-size: 12px; padding: 2px 10px; border-radius: 999px; font-weight: 600; }
+.inner { padding: 18px 22px; }
+.title { font-size: 20px; color: #3d1d29; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #f4dce3; line-height: 1.4; }
+.author-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding: 8px 12px; background: #fff5f8; border: 1px solid #f4dbe3; border-radius: 8px; }
+.author-name { color: #b84468; font-weight: 700; font-size: 14px; }
+.author-sub { color: #8f6f7b; font-size: 12px; }
+.op-tag { background: #d96b8a; color: #fff; font-size: 11px; padding: 1px 6px; border-radius: 4px; margin-left: 6px; }
+.body-text { font-size: 14px; color: #3a2d33; line-height: 1.75; margin-bottom: 14px; }
+.cover-wrap { border-radius: 8px; border: 1px solid #f0cfd9; margin-bottom: 14px; background: #fffdfb; }
+.cover-img { max-height: 620px; object-fit: contain; }
+.stats-row { gap: 14px; background: #fff5f8; padding: 9px 12px; border-radius: 8px; margin-bottom: 12px; }
+.stat-label { color: #8f6f7b; font-size: 12px; }
+.stat-value { color: #b84468; font-weight: 700; }
+.specs-row { margin-bottom: 10px; }
+.chip-spec { background: #fdf0f4; color: #9c3d5b; border: 1px solid #f2cfd9; }
+.summary-box { background: #fff0f4; border-left: 3px solid #d96b8a; color: #5b2236; border-radius: 0 8px 8px 0; margin-bottom: 12px; }
+.comments-box { border-top: 1px solid #f4dce3; padding-top: 12px; }
+.section-title { font-size: 12px; font-weight: 700; color: #8f6f7b; margin-bottom: 8px; }
+.comment-author { color: #b84468; font-weight: 700; }
+.comment-meta { color: #8f6f7b; }
+.comment-quote { background: #fdf1f5; border-left: 3px solid #e7a4b9; border-radius: 0 6px 6px 0; padding: 5px 9px; margin: 3px 0 5px; font-size: 12px; color: #7e616c; line-height: 1.45; word-break: break-word; }
+.comment-quote-author { display: block; font-size: 11px; color: #a17987; font-weight: 600; margin-bottom: 1px; }
+.comment-quote-text { color: #7e616c; }
+.comment-text { white-space: pre-wrap; }
+.footer-url { color: #8f6f7b; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <div class="brand">百合会 Yamibo{% if extra.forum_name %} · {{ extra.forum_name }}{% endif %}</div>
+    <span class="forum-badge">{{ content_type }}</span>
+  </div>
+  <div class="inner">
+    {% if show_basic_info %}
+      {% if title %}<div class="title">{{ title }}</div>{% endif %}
+      {% if author_name %}
+      <div class="author-bar">
+        {% if author_avatar %}<img class="avatar" src="{{ author_avatar }}" />{% else %}<div class="avatar-fallback" style="background:#d96b8a;">{{ author_name[:1] }}</div>{% endif %}
+        <div>
+          <div class="author-name">{{ author_name }}<span class="op-tag">楼主</span></div>
+          <div class="author-sub">{{ publish_time }}</div>
+        </div>
+      </div>
+      {% endif %}
+    {% endif %}
+    {% if show_body_preview and body %}<div class="body-text">{{ body }}</div>{% endif %}
+    {% if show_basic_info and cover_image %}<div class="cover-wrap"><img class="cover-img" src="{{ cover_image }}" /></div>{% endif %}
+    {% if show_specs and specs %}<div class="specs-row">{% for sp in specs %}<span class="chip chip-spec">{{ sp.label }}: {{ sp.value }}</span>{% endfor %}</div>{% endif %}
+    {% if summary_text %}<div class="summary-box"><strong>AI 摘要：</strong>{{ summary_text }}</div>{% endif %}
+    {% if show_basic_info and stats %}<div class="stats-row">{% for s in stats %}<div class="stat-item"><span class="stat-label">{{ s.label }}</span><span class="stat-value">{{ s.value }}</span></div>{% endfor %}</div>{% endif %}
+    {% if show_hot_comments and comments %}
+    <div class="comments-box">
+      <div class="section-title">楼层回复</div>
+      <div class="comments-section">
+        {% for c in comments %}
+        <div class="comment-item">
+          {% if c.avatar %}<img class="comment-avatar" src="{{ c.avatar }}" />{% endif %}
+          <div class="comment-body">
+            <div class="comment-meta"><span class="comment-author">{{ c.author }}</span><span>{{ c.likes }}</span></div>
+            {% if c.quote_author or c.quote_text %}
+            <div class="comment-quote">
+              {% if c.quote_author %}<span class="comment-quote-author">{{ c.quote_author }}</span>{% endif %}
+              {% if c.quote_text %}<div class="comment-quote-text">{{ c.quote_text }}</div>{% endif %}
+            </div>
+            {% endif %}
+            {% if c.text %}<div class="comment-text">{{ c.text }}</div>{% endif %}
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+    <div class="footer-url">{{ url }}</div>
+  </div>
+</div>
+</body>
+</html>

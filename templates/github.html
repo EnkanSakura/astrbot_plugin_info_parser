@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=680" />
+<style>
+{{ base_css }}
+body { background: #0d1117; color: #e6edf3; }
+.card { background: #0d1117; border: 1px solid #30363d; }
+.repo-header { background: #161b22; border-bottom: 1px solid #30363d; padding: 14px 20px; display: flex; justify-content: space-between; align-items: center; }
+.brand { font-weight: 700; font-size: 14px; color: #f0f6fc; display: flex; align-items: center; gap: 8px; }
+.gh-dot { width: 10px; height: 10px; border-radius: 999px; background: #238636; display: inline-block; }
+.type-pill { background: #21262d; border: 1px solid #30363d; color: #8b949e; font-size: 12px; padding: 2px 10px; border-radius: 999px; font-weight: 600; }
+.inner { padding: 20px 22px; }
+.title-row { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.avatar { border: 1px solid #30363d; background: #161b22; }
+.title { font-size: 21px; color: #58a6ff; font-family: "Segoe UI", ui-monospace, SFMono-Regular, Menlo, monospace; }
+.author-sub { font-size: 12px; color: #8b949e; margin-top: 2px; }
+.body-text { font-size: 14px; color: #e6edf3; background: #161b22; border: 1px solid #30363d; border-radius: 8px; padding: 12px 14px; margin-bottom: 14px; line-height: 1.65; }
+.stats-row { gap: 10px; margin-bottom: 14px; }
+.stat-item { border: 1px solid #30363d; background: #161b22; border-radius: 6px; padding: 6px 12px; font-size: 13px; }
+.stat-label { color: #8b949e; }
+.stat-value { color: #f0f6fc; font-weight: 700; }
+.specs-row, .tags-row { margin-bottom: 12px; }
+.chip-spec { background: #21262d; border: 1px solid #30363d; color: #c9d1d9; }
+.chip-tag { background: #122136; border: 1px solid #1f6feb66; color: #58a6ff; }
+.summary-box { background: #122136; border: 1px solid #1f6feb66; color: #c9e1ff; margin-bottom: 12px; }
+.footer-url { color: #8b949e; padding-top: 10px; border-top: 1px solid #21262d; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="repo-header">
+    <div class="brand"><span class="gh-dot"></span>GitHub</div>
+    <span class="type-pill">{{ content_type }}</span>
+  </div>
+  <div class="inner">
+    {% if show_basic_info %}
+    <div class="title-row">
+      {% if author_avatar %}<img class="avatar" src="{{ author_avatar }}" />{% endif %}
+      <div>
+        {% if title %}<div class="title">{{ title }}</div>{% endif %}
+        <div class="author-sub">{% if author_name %}{{ author_name }}{% endif %}{% if publish_time %} · {{ publish_time }}{% endif %}</div>
+      </div>
+    </div>
+    {% endif %}
+    {% if show_body_preview and body %}<div class="body-text">{{ body }}</div>{% endif %}
+    {% if show_basic_info and stats %}
+    <div class="stats-row">{% for s in stats %}<div class="stat-item"><span class="stat-label">{{ s.label }}</span><span class="stat-value">{{ s.value }}</span></div>{% endfor %}</div>
+    {% endif %}
+    {% if show_specs and specs %}<div class="specs-row">{% for sp in specs %}<span class="chip chip-spec">{{ sp.label }}: {{ sp.value }}</span>{% endfor %}</div>{% endif %}
+    {% if show_specs and tags %}<div class="tags-row">{% for t in tags %}<span class="chip chip-tag">{{ t }}</span>{% endfor %}</div>{% endif %}
+    {% if summary_text %}<div class="summary-box"><strong>AI 摘要：</strong>{{ summary_text }}</div>{% endif %}
+    <div class="footer-url">{{ url }}</div>
+  </div>
+</div>
+</body>
+</html>

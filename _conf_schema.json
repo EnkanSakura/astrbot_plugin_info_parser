@@ -1,0 +1,337 @@
+{
+  "general": {
+    "type": "object",
+    "description": "基础与过滤设置",
+    "items": {
+      "enabled": {
+        "type": "bool",
+        "description": "启用插件总开关",
+        "default": true
+      },
+      "enable_group": {
+        "type": "bool",
+        "description": "启用群聊自动解析",
+        "default": true
+      },
+      "enable_private": {
+        "type": "bool",
+        "description": "启用私聊自动解析",
+        "default": true
+      },
+      "group_filter_mode": {
+        "type": "string",
+        "description": "群聊过滤模式",
+        "options": ["blacklist", "whitelist"],
+        "default": "blacklist"
+      },
+      "group_filter_list": {
+        "type": "list",
+        "description": "群号过滤列表（按过滤模式作为黑名单或白名单）",
+        "default": []
+      },
+      "private_filter_mode": {
+        "type": "string",
+        "description": "私聊过滤模式",
+        "options": ["blacklist", "whitelist"],
+        "default": "blacklist"
+      },
+      "private_filter_list": {
+        "type": "list",
+        "description": "QQ 号过滤列表（按过滤模式作为黑名单或白名单）",
+        "default": []
+      },
+      "cooldown_seconds": {
+        "type": "int",
+        "description": "同会话同链接冷却防抖时间（秒）",
+        "default": 60,
+        "hint": "设为 0 表示关闭冷却防抖"
+      },
+      "cache_ttl_seconds": {
+        "type": "int",
+        "description": "解析结果内存缓存有效期（秒）",
+        "default": 600,
+        "hint": "避免多群同时发同一链接时重复抓取"
+      },
+      "debug_reply_error": {
+        "type": "bool",
+        "description": "Debug 模式：解析失败时向原会话发送简短报错",
+        "default": false
+      },
+      "debug_log": {
+        "type": "bool",
+        "description": "Debug 日志开关：在控制台/日志中输出详细识别、解析、渲染与发送过程",
+        "default": false,
+        "hint": "开启后以 INFO 级别输出 [InfoParser DEBUG] 日志，不会打印完整 Cookie"
+      }
+    }
+  },
+  "display": {
+    "type": "object",
+    "description": "卡片信息模块开关",
+    "items": {
+      "show_basic_info": {
+        "type": "bool",
+        "description": "展示基础信息（平台、标题、作者、时间、互动数据、封面）",
+        "default": true
+      },
+      "show_body_preview": {
+        "type": "bool",
+        "description": "展示正文/简介预览",
+        "default": true
+      },
+      "max_body_chars": {
+        "type": "int",
+        "description": "正文/简介预览最大字数",
+        "default": 280
+      },
+      "show_hot_comments": {
+        "type": "bool",
+        "description": "展示热门评论摘要",
+        "default": true
+      },
+      "max_comments": {
+        "type": "int",
+        "description": "最多展示热评条数",
+        "default": 3
+      },
+      "show_specs": {
+        "type": "bool",
+        "description": "展示附加规格信息（时长、分辨率、分P、分区、标签、Star 等）",
+        "default": true
+      },
+      "include_normalized_url": {
+        "type": "bool",
+        "description": "在合并转发中附带规范化原链接",
+        "default": true
+      },
+      "prefer_html_render": {
+        "type": "bool",
+        "description": "优先使用 AstrBot html_render 生成卡片图",
+        "default": true
+      }
+    }
+  },
+  "media": {
+    "type": "object",
+    "description": "图片与视频附件策略",
+    "items": {
+      "download_images": {
+        "type": "bool",
+        "description": "下载原图/图集并合并转发发送",
+        "default": true
+      },
+      "max_images": {
+        "type": "int",
+        "description": "单条解析最多附带原图数量",
+        "default": 9
+      },
+      "download_video": {
+        "type": "bool",
+        "description": "下载并附带短视频（仅在有直接视频流时生效）",
+        "default": true
+      },
+      "max_video_mb": {
+        "type": "int",
+        "description": "短视频大小上限（MB）",
+        "default": 30
+      },
+      "max_video_seconds": {
+        "type": "int",
+        "description": "短视频时长上限（秒）",
+        "default": 180
+      },
+      "image_quality": {
+        "type": "string",
+        "description": "图片解析与卡片内嵌清晰度",
+        "options": ["original", "high", "medium", "low"],
+        "default": "high",
+        "hint": "original 原图 / high 高清 / medium 均衡 / low 省流"
+      },
+      "video_quality": {
+        "type": "string",
+        "description": "短视频下载目标清晰度",
+        "options": ["1080p", "720p", "480p", "360p"],
+        "default": "720p",
+        "hint": "仍受短视频体积上限与时长上限约束"
+      },
+      "temp_cleanup_seconds": {
+        "type": "int",
+        "description": "临时媒体文件保留最长时间（秒）",
+        "default": 3600
+      },
+      "cleanup_after_send": {
+        "type": "bool",
+        "description": "发送完成后立即清理本次临时文件",
+        "default": true
+      }
+    }
+  },
+  "llm": {
+    "type": "object",
+    "description": "LLM 内容摘要（可选）",
+    "items": {
+      "enable_summary": {
+        "type": "bool",
+        "description": "启用 LLM 内容/字幕摘要",
+        "default": false
+      },
+      "provider_id": {
+        "type": "string",
+        "description": "固定使用的 LLM 提供商 ID",
+        "_special": "select_provider",
+        "default": "",
+        "hint": "开启 LLM 摘要后必须指定一个可用的 provider_id"
+      },
+      "max_summary_chars": {
+        "type": "int",
+        "description": "摘要目标字数上限",
+        "default": 120
+      }
+    }
+  },
+  "network": {
+    "type": "object",
+    "description": "网络代理与海外公共接口",
+    "items": {
+      "proxy": {
+        "type": "string",
+        "description": "统一 HTTP/SOCKS 代理地址（如 http://127.0.0.1:7890 或 socks5://127.0.0.1:7891）",
+        "default": ""
+      },
+      "timeout_seconds": {
+        "type": "int",
+        "description": "单次请求超时时间（秒）",
+        "default": 15
+      },
+      "enable_overseas_public_api": {
+        "type": "bool",
+        "description": "允许海外平台调用免登录公共接口（如 FxTwitter / VxTwitter / YouTube oEmbed）",
+        "default": true
+      },
+      "fxtwitter_endpoint": {
+        "type": "string",
+        "description": "FxTwitter API 基础地址",
+        "default": "https://api.fxtwitter.com"
+      },
+      "vxtwitter_endpoint": {
+        "type": "string",
+        "description": "VxTwitter API 基础地址",
+        "default": "https://api.vxtwitter.com"
+      },
+      "enable_playwright_fallback": {
+        "type": "bool",
+        "description": "启用可选 Playwright 浏览器后端（用于小黑盒等 SPA 页面）",
+        "default": false,
+        "hint": "被动监听页面正常响应 JSON，不伪造签名或绕过验证码；需自行在运行环境安装 Playwright 与 Chromium 并填写完整 Cookie"
+      }
+    }
+  },
+  "platforms": {
+    "type": "object",
+    "description": "各平台启用开关",
+    "items": {
+      "bilibili": { "type": "bool", "description": "B站 (bilibili / b23.tv)", "default": true },
+      "douyin": { "type": "bool", "description": "抖音 (douyin / v.douyin.com)", "default": true },
+      "xiaohongshu": { "type": "bool", "description": "小红书 (xiaohongshu / xhslink.com)", "default": true },
+      "zhihu": { "type": "bool", "description": "知乎 (zhihu)", "default": true },
+      "weibo": { "type": "bool", "description": "微博 (weibo)", "default": true },
+      "twitter": { "type": "bool", "description": "Twitter / X", "default": true },
+      "youtube": { "type": "bool", "description": "YouTube", "default": true },
+      "github": { "type": "bool", "description": "GitHub", "default": true },
+      "wechat": { "type": "bool", "description": "微信公众号文章", "default": true },
+      "xiaoheihe": { "type": "bool", "description": "小黑盒", "default": true },
+      "tieba": { "type": "bool", "description": "百度贴吧", "default": true },
+      "nga": { "type": "bool", "description": "NGA 论坛", "default": true },
+      "yamibo": { "type": "bool", "description": "百合会 (Yamibo)", "default": true }
+    }
+  },
+  "platform_display": {
+    "type": "text",
+    "description": "各平台独立卡片模块覆盖配置（JSON，由「平台与卡片」页面管理）",
+    "default": "{}",
+    "invisible": true
+  },
+  "yamibo_board_modes": {
+    "type": "text",
+    "description": "百合会论坛按板块渲染方案配置（JSON，由「平台与卡片」页面管理）",
+    "default": "{}",
+    "invisible": true
+  },
+  "cookies": {
+    "type": "object",
+    "description": "Cookie / Token 鉴权（手动填写优先级最高）",
+    "items": {
+      "auto_guest_cookie": {
+        "type": "bool",
+        "description": "自动获取并刷新国内平台免登录访客 Cookie（B站 / 抖音 / 微博）",
+        "default": true
+      },
+      "enable_browser_import": {
+        "type": "bool",
+        "description": "允许尝试从本机浏览器导入 Cookie（依赖可选库 rookiepy / browser-cookie3）",
+        "default": false
+      },
+      "browser_name": {
+        "type": "string",
+        "description": "本机浏览器类型",
+        "options": ["auto", "chrome", "edge", "firefox"],
+        "default": "auto"
+      },
+      "bilibili": {
+        "type": "text",
+        "description": "B站 Cookie（也可在插件 WebUI「Cookie 管理」页扫码登录）",
+        "default": ""
+      },
+      "douyin": {
+        "type": "text",
+        "description": "抖音 Cookie",
+        "default": ""
+      },
+      "xiaohongshu": {
+        "type": "text",
+        "description": "小红书 Cookie",
+        "default": ""
+      },
+      "zhihu": {
+        "type": "text",
+        "description": "知乎 Cookie（回答已支持免登录接口，专栏文章建议配置）",
+        "default": ""
+      },
+      "weibo": {
+        "type": "text",
+        "description": "微博 Cookie",
+        "default": ""
+      },
+      "twitter": {
+        "type": "text",
+        "description": "Twitter/X Cookie（可选，仅在公共接口不可用时使用）",
+        "default": ""
+      },
+      "github_token": {
+        "type": "string",
+        "description": "GitHub Personal Access Token（可选，提高 API 速率限制）",
+        "default": ""
+      },
+      "xiaoheihe": {
+        "type": "text",
+        "description": "小黑盒完整 Cookie（pkey=...; user_pkey=...; heybox_id=...; x_xhh_tokenid=...；配合 Playwright 开关使用）",
+        "default": ""
+      },
+      "tieba": {
+        "type": "text",
+        "description": "百度贴吧 Cookie（可选）",
+        "default": ""
+      },
+      "nga": {
+        "type": "text",
+        "description": "NGA Cookie（可选，优先免登录客户端接口；受限版块需填写 ngaPassportUid=...; ngaPassportCid=...）",
+        "default": ""
+      },
+      "yamibo": {
+        "type": "text",
+        "description": "百合会 Yamibo Cookie（可选，仅浏览受限版块时需要）",
+        "default": ""
+      }
+    }
+  }
+}

@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=680" />
+<style>
+{{ base_css }}
+body { background: #f1f2f3; padding: 0; color: #18191c; }
+.card { background: #ffffff; border-top: 6px solid #fb7299; padding: 20px 22px 18px; }
+.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 800; color: #fb7299; font-size: 17px; }
+.type-pill { background: #fff0f4; color: #fb7299; font-size: 12px; font-weight: 600; padding: 3px 10px; border-radius: 6px; }
+.cover-wrap { border-radius: 10px; margin-bottom: 14px; }
+.duration-pill { position: absolute; right: 10px; bottom: 10px; background: rgba(0,0,0,0.72); color: #fff; font-size: 12px; padding: 2px 8px; border-radius: 5px; font-weight: 600; }
+.title { font-size: 20px; color: #18191c; margin-bottom: 12px; line-height: 1.4; }
+.author-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding: 10px 12px; background: #f6f7f8; border-radius: 10px; }
+.author-name { font-size: 15px; font-weight: 700; color: #18191c; }
+.author-sub { font-size: 12px; color: #61666d; }
+.body-text { font-size: 14px; color: #3a3d42; background: #fafafa; border-left: 3px solid #fb7299; padding: 10px 14px; border-radius: 0 8px 8px 0; margin-bottom: 14px; }
+.dynamic-text { font-size: 15px; color: #18191c; line-height: 1.65; margin-bottom: 14px; white-space: pre-wrap; word-break: break-word; }
+.bili-grid { display: grid; gap: 6px; margin-bottom: 14px; border-radius: 10px; overflow: hidden; }
+.bili-grid.count-1 { grid-template-columns: 1fr; }
+.bili-grid.count-2 { grid-template-columns: repeat(2, 1fr); }
+.bili-grid.count-4 { grid-template-columns: repeat(2, 1fr); }
+.bili-grid.count-3,
+.bili-grid.count-5,
+.bili-grid.count-6,
+.bili-grid.count-7,
+.bili-grid.count-8,
+.bili-grid.count-9 { grid-template-columns: repeat(3, 1fr); }
+.bili-grid-cell { background: #f6f7f8; overflow: hidden; border-radius: 6px; }
+.bili-grid.count-1 .bili-grid-cell img { display: block; width: 100%; max-height: 600px; object-fit: contain; }
+.bili-grid:not(.count-1) .bili-grid-cell img { display: block; width: 100%; aspect-ratio: 1 / 1; object-fit: cover; }
+.stats-row { gap: 12px; margin-bottom: 14px; padding: 10px 14px; background: #fff7f9; border: 1px solid #ffe1ea; border-radius: 10px; }
+.stat-label { color: #9499a0; font-size: 12px; }
+.stat-value { color: #fb7299; font-weight: 700; font-size: 14px; }
+.specs-row, .tags-row { margin-bottom: 12px; }
+.chip-spec { background: #eef1f5; color: #475569; }
+.chip-tag { background: #f6f7f8; color: #00aeec; border: 1px solid #e3e5e7; }
+.summary-box { background: #f0faff; border: 1px solid #d4f0fc; color: #184e68; margin-bottom: 14px; }
+.comments-box { border-top: 1px solid #e3e5e7; padding-top: 12px; }
+.section-title { font-size: 13px; font-weight: 700; color: #61666d; margin-bottom: 10px; }
+.comment-meta { color: #61666d; }
+.comment-author { font-weight: 700; color: #fb7299; }
+.comment-text { color: #18191c; }
+.footer-url { margin-top: 12px; color: #9499a0; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <div class="brand">bilibili · {{ platform_name }}</div>
+    <span class="type-pill">{{ content_type }}</span>
+  </div>
+  {% if content_type == "动态" %}
+    {% if show_basic_info and author_name %}
+    <div class="author-bar">
+      {% if author_avatar %}
+        <img class="avatar" src="{{ author_avatar }}" />
+      {% else %}
+        <div class="avatar-fallback" style="background:#fb7299;">{{ author_name[:1] }}</div>
+      {% endif %}
+      <div>
+        <div class="author-name">{{ author_name }}{% if author_badge %} · {{ author_badge }}{% endif %}</div>
+        <div class="author-sub">{% if author_handle %}{{ author_handle }} {% endif %}{% if publish_time %}{{ publish_time }}{% endif %}</div>
+      </div>
+    </div>
+    {% endif %}
+    {% if show_basic_info and title %}<div class="title">{{ title }}</div>{% endif %}
+    {% if show_body_preview and body %}<div class="dynamic-text">{{ body }}</div>{% endif %}
+    {% if show_basic_info and media_grid %}
+    <div class="bili-grid count-{{ media_grid | length }}">
+      {% for item in media_grid %}
+      <div class="bili-grid-cell"><img src="{{ item.src }}" /></div>
+      {% endfor %}
+    </div>
+    {% elif show_basic_info and cover_image %}
+    <div class="cover-wrap"><img class="cover-img" src="{{ cover_image }}" /></div>
+    {% endif %}
+    {% if show_basic_info and stats %}
+    <div class="stats-row">
+      {% for s in stats %}<div class="stat-item"><span class="stat-label">{{ s.label }}</span><span class="stat-value">{{ s.value }}</span></div>{% endfor %}
+    </div>
+    {% endif %}
+  {% else %}
+    {% if show_basic_info %}
+      {% if cover_image %}
+      <div class="cover-wrap">
+        <img class="cover-img" src="{{ cover_image }}" />
+        {% if extra.duration %}<span class="duration-pill">{{ extra.duration }}</span>{% endif %}
+      </div>
+      {% endif %}
+      {% if title %}<div class="title">{{ title }}</div>{% endif %}
+      {% if author_name %}
+      <div class="author-bar">
+        {% if author_avatar %}
+          <img class="avatar" src="{{ author_avatar }}" />
+        {% else %}
+          <div class="avatar-fallback" style="background:#fb7299;">{{ author_name[:1] }}</div>
+        {% endif %}
+        <div>
+          <div class="author-name">{{ author_name }}{% if author_badge %} · {{ author_badge }}{% endif %}</div>
+          <div class="author-sub">{% if author_handle %}{{ author_handle }} {% endif %}{% if publish_time %}{{ publish_time }}{% endif %}</div>
+        </div>
+      </div>
+      {% endif %}
+      {% if stats %}
+      <div class="stats-row">
+        {% for s in stats %}<div class="stat-item"><span class="stat-label">{{ s.label }}</span><span class="stat-value">{{ s.value }}</span></div>{% endfor %}
+      </div>
+      {% endif %}
+    {% endif %}
+    {% if show_specs and specs %}
+    <div class="specs-row">{% for sp in specs %}<span class="chip chip-spec">{{ sp.label }}: {{ sp.value }}</span>{% endfor %}</div>
+    {% endif %}
+    {% if show_specs and tags %}
+    <div class="tags-row">{% for t in tags %}<span class="chip chip-tag">#{{ t }}</span>{% endfor %}</div>
+    {% endif %}
+    {% if show_body_preview and body %}<div class="body-text">{{ body }}</div>{% endif %}
+  {% endif %}
+  {% if summary_text %}<div class="summary-box"><strong>AI 摘要：</strong>{{ summary_text }}</div>{% endif %}
+  {% if show_hot_comments and comments %}
+  <div class="comments-box">
+    <div class="section-title">热门评论</div>
+    <div class="comments-section">
+      {% for c in comments %}
+      <div class="comment-item">
+        {% if c.avatar %}<img class="comment-avatar" src="{{ c.avatar }}" />{% endif %}
+        <div class="comment-body">
+          <div class="comment-meta"><span class="comment-author">{{ c.author }}</span><span>{{ c.likes }}</span></div>
+          <div class="comment-text">{{ c.text }}</div>
+        </div>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+  {% endif %}
+  <div class="footer-url">{{ url }}</div>
+</div>
+</body>
+</html>

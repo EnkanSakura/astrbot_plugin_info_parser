@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=680" />
+<style>
+{{ base_css }}
+body { background: #fff0cd; color: #3a2b1c; }
+.card { background: #fff8e7; border: 2px solid #b59457; }
+.header { background: linear-gradient(90deg, #592e15 0%, #7d4520 100%); color: #f6e7c1; padding: 13px 20px; display: flex; justify-content: space-between; align-items: center; }
+.brand { font-size: 16px; font-weight: 800; letter-spacing: 0.4px; }
+.type-pill { background: #c8a04a; color: #3a2010; font-size: 12px; padding: 2px 10px; border-radius: 3px; font-weight: 700; }
+.inner { padding: 18px 22px; }
+.title { font-size: 20px; color: #40210f; margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid #d7c08e; }
+.author-bar { display: flex; align-items: center; gap: 10px; margin-bottom: 12px; padding: 8px 12px; background: #f3e6c4; border: 1px solid #dcc48e; border-radius: 4px; }
+.author-name { color: #592e15; font-weight: 700; font-size: 14px; }
+.author-sub { color: #7e6442; font-size: 12px; }
+.body-text { font-size: 14px; color: #3a2b1c; line-height: 1.7; background: #fffdf5; border: 1px solid #e2cfa1; padding: 12px 14px; border-radius: 4px; margin-bottom: 14px; }
+.cover-wrap { border-radius: 4px; border: 1px solid #c8a04a; margin-bottom: 14px; background: #fffdf5; }
+.cover-img { max-height: 620px; object-fit: contain; }
+.stats-row { gap: 14px; padding: 8px 12px; background: #f3e6c4; border-radius: 4px; margin-bottom: 12px; }
+.stat-label { color: #7e6442; font-size: 12px; }
+.stat-value { color: #592e15; font-weight: 700; }
+.specs-row { margin-bottom: 10px; }
+.chip-spec { background: #ede0bd; color: #592e15; border: 1px solid #d3b87e; }
+.summary-box { background: #f7eed5; border-left: 3px solid #8b5a2b; color: #40210f; border-radius: 0 4px 4px 0; margin-bottom: 12px; }
+.comments-box { border-top: 1px solid #d7c08e; padding-top: 10px; }
+.section-title { font-size: 12px; color: #7e6442; font-weight: 700; margin-bottom: 8px; }
+.comment-author { color: #7d4520; font-weight: 700; }
+.footer-url { color: #7e6442; margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    <div class="brand">NGA 艾泽拉斯国家地理论坛{% if extra.forum_name %} · {{ extra.forum_name }}{% endif %}</div>
+    <span class="type-pill">{{ content_type }}</span>
+  </div>
+  <div class="inner">
+    {% if show_basic_info %}
+      {% if title %}<div class="title">{{ title }}</div>{% endif %}
+      {% if author_name %}
+      <div class="author-bar">
+        {% if author_avatar %}<img class="avatar" src="{{ author_avatar }}" />{% else %}<div class="avatar-fallback" style="background:#7d4520;">{{ author_name[:1] }}</div>{% endif %}
+        <div>
+          <div class="author-name">{{ author_name }}</div>
+          <div class="author-sub">{{ publish_time }}</div>
+        </div>
+      </div>
+      {% endif %}
+    {% endif %}
+    {% if show_body_preview and body %}<div class="body-text">{{ body }}</div>{% endif %}
+    {% if show_basic_info and cover_image %}<div class="cover-wrap"><img class="cover-img" src="{{ cover_image }}" /></div>{% endif %}
+    {% if show_specs and specs %}<div class="specs-row">{% for sp in specs %}<span class="chip chip-spec">{{ sp.label }}: {{ sp.value }}</span>{% endfor %}</div>{% endif %}
+    {% if summary_text %}<div class="summary-box"><strong>AI 摘要：</strong>{{ summary_text }}</div>{% endif %}
+    {% if show_basic_info and stats %}<div class="stats-row">{% for s in stats %}<div class="stat-item"><span class="stat-label">{{ s.label }}</span><span class="stat-value">{{ s.value }}</span></div>{% endfor %}</div>{% endif %}
+    {% if show_hot_comments and comments %}
+    <div class="comments-box">
+      <div class="section-title">热门回复</div>
+      <div class="comments-section">
+        {% for c in comments %}
+        <div class="comment-item">
+          <div class="comment-body">
+            <div class="comment-meta"><span class="comment-author">{{ c.author }}</span><span>{{ c.likes }}</span></div>
+            <div class="comment-text">{{ c.text }}</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+    {% endif %}
+    <div class="footer-url">{{ url }}</div>
+  </div>
+</div>
+</body>
+</html>

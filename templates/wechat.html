@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=680" />
+<style>
+{{ base_css }}
+body { background: #f7f7f7; color: #191919; }
+.card { background: #ffffff; border-top: 5px solid #07c160; padding: 24px 26px 20px; }
+.brand-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 16px; }
+.brand { display: inline-flex; align-items: center; gap: 6px; color: #07c160; font-size: 13px; font-weight: 700; background: #e9f9f0; padding: 4px 10px; border-radius: 4px; }
+.title { font-size: 23px; color: #191919; line-height: 1.45; margin-bottom: 12px; font-weight: 700; }
+.meta-bar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; font-size: 13px; color: #8c8c8c; margin-bottom: 16px; }
+.author-link { color: #576b95; font-weight: 600; }
+.cover-wrap { border-radius: 6px; margin-bottom: 16px; }
+.body-text { font-size: 15px; color: #333333; line-height: 1.8; border-left: 3px solid #07c160; padding: 8px 14px; background: #fafafa; margin-bottom: 14px; }
+.summary-box { background: #f0fdf4; border: 1px solid #bbf7d0; color: #14532d; margin-bottom: 14px; }
+.specs-row { margin-bottom: 12px; }
+.chip-spec { background: #f2f2f2; color: #555; }
+.footer-url { margin-top: 10px; color: #8c8c8c; border-top: 1px solid #f0f0f0; padding-top: 10px; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="brand-row">
+    <div class="brand">微信公众号文章</div>
+  </div>
+  {% if show_basic_info %}
+    {% if title %}<div class="title">{{ title }}</div>{% endif %}
+    <div class="meta-bar">
+      {% if author_name %}<span class="author-link">{{ author_name }}</span>{% endif %}
+      {% if author_handle %}<span>{{ author_handle }}</span>{% endif %}
+      {% if publish_time %}<span>{{ publish_time }}</span>{% endif %}
+    </div>
+    {% if cover_image %}<div class="cover-wrap"><img class="cover-img" src="{{ cover_image }}" /></div>{% endif %}
+  {% endif %}
+  {% if show_body_preview and body %}<div class="body-text">{{ body }}</div>{% endif %}
+  {% if show_specs and specs %}<div class="specs-row">{% for sp in specs %}<span class="chip chip-spec">{{ sp.label }}: {{ sp.value }}</span>{% endfor %}</div>{% endif %}
+  {% if summary_text %}<div class="summary-box"><strong>AI 摘要：</strong>{{ summary_text }}</div>{% endif %}
+  <div class="footer-url">{{ url }}</div>
+</div>
+</body>
+</html>

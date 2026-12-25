@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Cookie 与 Token 鉴权管理</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="page-header">
+        <div>
+          <h1>Cookie 与 Token 管理</h1>
+          <p class="subtitle">手动配置优先，保存后立即生效</p>
+        </div>
+        <button id="refresh-btn" class="btn secondary" type="button">刷新状态</button>
+      </header>
+
+      <section id="toast" class="toast hidden" role="status" aria-live="polite"></section>
+
+      <section class="top-bar">
+        <label class="toggle-item">
+          <input id="opt-auto-guest" type="checkbox" />
+          <span>自动获取访客 Cookie（B站 / 抖音 / 微博）</span>
+        </label>
+        <details class="guide-inline">
+          <summary>如何复制 Cookie？</summary>
+          <ol class="guide-steps">
+            <li>点右侧 <strong>「登录页 ↗」</strong> 在浏览器完成登录。</li>
+            <li>按 <code>F12</code> → <strong>Network</strong> → 刷新页面 → 点开任意主站或 API 请求。</li>
+            <li>复制 <strong>Request Headers</strong> 中的整段 <code>Cookie</code> 值，粘贴到输入框并点 <strong>「保存」</strong>。</li>
+          </ol>
+        </details>
+      </section>
+
+      <section id="qr-panel" class="qr-panel hidden" role="dialog" aria-modal="true" aria-label="B站扫码登录">
+        <div class="qr-card">
+          <h3>B站扫码登录</h3>
+          <img id="qr-image" alt="Bilibili QR Code" />
+          <p id="qr-status" class="muted">正在生成二维码...</p>
+          <div class="qr-actions">
+            <button id="qr-refresh-btn" class="btn secondary" type="button">重新生成</button>
+            <button id="qr-close-btn" class="btn ghost" type="button">关闭</button>
+          </div>
+        </div>
+      </section>
+
+      <section id="platform-list" class="stack"></section>
+    </main>
+    <script type="module" src="./app.js"></script>
+  </body>
+</html>

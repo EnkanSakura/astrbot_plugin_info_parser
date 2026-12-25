@@ -205,3 +205,15 @@ cython_debug/
 marimo/_static/
 marimo/_lsp/
 __marimo__/
+
+# Local test artifacts and private session files
+data/temp/
+*.zip
+tests/captured_cookies.json
+tests/login_browser_profile/
+tests/rendered_cards/
+tests/diag_results.json
+tests/render_report.json
+*cookies*.json
+*.zip
+.env.*

@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=680" />
+<style>
+{{ base_css }}
+body { background: #000000; color: #e7e9ea; }
+.card { background: #000000; border: 1px solid #2f3336; padding: 20px 22px; }
+.header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px; }
+.author-bar { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.avatar { width: 46px; height: 46px; border: 1px solid #2f3336; background: #16181c; }
+.author-name { font-size: 16px; font-weight: 800; color: #e7e9ea; line-height: 1.3; }
+.author-sub { font-size: 13px; color: #71767b; }
+.x-logo { width: 32px; height: 32px; border-radius: 999px; background: #16181c; border: 1px solid #2f3336; color: #e7e9ea; display: flex; align-items: center; justify-content: center; font-weight: 900; font-size: 16px; flex-shrink: 0; }
+.body-text { font-size: 17px; color: #e7e9ea; line-height: 1.55; margin-bottom: 14px; }
+.media-grid { display: grid; gap: 4px; border-radius: 16px; overflow: hidden; border: 1px solid #2f3336; margin-bottom: 12px; background: #16181c; }
+.media-grid.count-1 { grid-template-columns: 1fr; }
+.media-grid.count-2 { grid-template-columns: 1fr 1fr; }
+.media-grid.count-3 { grid-template-columns: 1fr 1fr; }
+.media-grid.count-4 { grid-template-columns: 1fr 1fr; }
+.media-cell { position: relative; background: #16181c; overflow: hidden; }
+.media-grid.count-1 .media-cell img { display: block; width: 100%; max-height: 620px; object-fit: contain; }
+.media-grid.count-2 .media-cell img,
+.media-grid.count-3 .media-cell img,
+.media-grid.count-4 .media-cell img { display: block; width: 100%; height: 280px; object-fit: cover; }
+.media-grid.count-3 .media-cell:first-child { grid-row: span 2; }
+.media-grid.count-3 .media-cell:first-child img { height: 100%; min-height: 564px; }
+.play-badge { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: 58px; height: 58px; border-radius: 999px; background: rgba(29,155,240,0.88); border: 3px solid #ffffff; display: flex; align-items: center; justify-content: center; color: #ffffff; font-size: 24px; padding-left: 4px; }
+.cover-wrap { border-radius: 16px; border: 1px solid #2f3336; margin-bottom: 12px; background: #16181c; }
+.cover-img { max-height: 620px; object-fit: contain; }
+.publish-row { font-size: 13px; color: #71767b; padding-bottom: 12px; border-bottom: 1px solid #2f3336; margin-bottom: 12px; }
+.stats-row { gap: 18px; padding-bottom: 12px; border-bottom: 1px solid #2f3336; margin-bottom: 12px; }
+.stat-value { font-weight: 800; color: #e7e9ea; }
+.stat-label { color: #71767b; }
+.specs-row, .tags-row { margin-bottom: 10px; }
+.chip-spec, .chip-tag { background: #16181c; color: #1d9bf0; border: 1px solid #2f3336; }
+.summary-box { background: #16181c; border: 1px solid #2f3336; color: #e7e9ea; margin-bottom: 12px; }
+.footer-url { color: #71767b; }
+</style>
+</head>
+<body>
+<div class="card">
+  <div class="header">
+    {% if show_basic_info and author_name %}
+    <div class="author-bar">
+      {% if author_avatar %}<img class="avatar" src="{{ author_avatar }}" />{% else %}<div class="avatar-fallback" style="background:#1d9bf0;">{{ author_name[:1] }}</div>{% endif %}
+      <div>
+        <div class="author-name">{{ author_name }}</div>
+        <div class="author-sub">{{ author_handle }}</div>
+      </div>
+    </div>
+    {% else %}
+    <div class="author-name">X</div>
+    {% endif %}
+    <div class="x-logo">𝕏</div>
+  </div>
+  {% if show_body_preview and body %}<div class="body-text">{{ body }}</div>{% endif %}
+  {% if show_basic_info and title and not body %}<div class="body-text">{{ title }}</div>{% endif %}
+  {% if show_basic_info and media_grid %}
+  <div class="media-grid count-{{ media_grid | length }}">
+    {% for item in media_grid %}
+    <div class="media-cell">
+      <img src="{{ item.src }}" />
+      {% if item.is_video %}<div class="play-badge">▶</div>{% endif %}
+    </div>
+    {% endfor %}
+  </div>
+  {% elif show_basic_info and cover_image %}
+  <div class="cover-wrap"><img class="cover-img" src="{{ cover_image }}" /></div>
+  {% endif %}
+  {% if show_basic_info and publish_time %}<div class="publish-row">{{ publish_time }}{% if extra.client %} · {{ extra.client }}{% endif %}</div>{% endif %}
+  {% if show_basic_info and stats %}
+  <div class="stats-row">{% for s in stats %}<div class="stat-item"><span class="stat-value">{{ s.value }}</span><span class="stat-label">{{ s.label }}</span></div>{% endfor %}</div>
+  {% endif %}
+  {% if show_specs and specs %}<div class="specs-row">{% for sp in specs %}<span class="chip chip-spec">{{ sp.label }}: {{ sp.value }}</span>{% endfor %}</div>{% endif %}
+  {% if show_specs and tags %}<div class="tags-row">{% for t in tags %}<span class="chip chip-tag">#{{ t }}</span>{% endfor %}</div>{% endif %}
+  {% if summary_text %}<div class="summary-box"><strong>AI 摘要：</strong>{{ summary_text }}</div>{% endif %}
+  <div class="footer-url">{{ url }}</div>
+</div>
+</body>
+</html>
