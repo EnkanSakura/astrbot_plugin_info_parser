@@ -6,7 +6,7 @@
 
 body {
   width: 680px;
-  font-family: "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", "Noto Sans CJK SC", -apple-system, BlinkMacSystemFont, "Segoe UI", "TwemojiBundled", sans-serif;
+  font-family: "SourceHanSansBundled", "Source Han Sans SC", "Noto Sans CJK SC", "PingFang SC", "HarmonyOS Sans SC", "Microsoft YaHei", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif, "TwemojiBundled";
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
 }

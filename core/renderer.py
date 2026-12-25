@@ -2,8 +2,11 @@
 
 from __future__ import annotations
 
+import asyncio
 import base64
+import html
 import io
+import re
 from pathlib import Path
 from typing import Any
 
@@ -23,9 +26,18 @@ from .models import (
 )
 
 TEMPLATES_DIR = Path(__file__).resolve().parent.parent / "templates"
-EMOJI_FONT_PATH = (
-    Path(__file__).resolve().parent.parent / "assets" / "fonts" / "Twemoji.Mozilla.ttf"
+FONTS_DIR = Path(__file__).resolve().parent.parent / "assets" / "fonts"
+CJK_FONT_PATH = FONTS_DIR / "SourceHanSansCN-VF.ttf"
+CJK_FONT_FAMILY = "SourceHanSansBundled"
+EMOJI_FONT_PATH = FONTS_DIR / "Twemoji.Mozilla.ttf"
+_BASE_FONT_CHARS = (
+    "".join(chr(cp) for cp in range(0x20, 0x7F))
+    + "·×…—–“”‘’《》【】（）「」『』、。，；：！？～￥•©®™"
 )
+_DATA_URI_RE = re.compile(r"data:[^\"'\s)>]+")
+_STYLE_BLOCK_RE = re.compile(r"<style\b[^>]*>.*?</style>", re.IGNORECASE | re.DOTALL)
+_MAX_UNSUBSETTED_FONT_BYTES = 2 * 1024 * 1024
+_MISSING_FONTTOOLS_WARNED = False
 MAX_INLINE_IMAGE_BYTES = 12 * 1024 * 1024  # allow full-res covers before Pillow resize
 MAX_TOTAL_DATA_URI_CHARS = 1_800_000  # stay safely under remote T2I 413 limits
 
@@ -81,6 +93,138 @@ def contains_emoji_or_flag(text: str) -> bool:
         ):
             return True
     return False
+
+
+def _has_woff2_encoder() -> bool:
+    for mod in ("brotli", "brotlicffi"):
+        try:
+            __import__(mod)
+            return True
+        except ImportError:
+            continue
+    return False
+
+
+def _collect_dynamic_text(value: Any) -> str:
+    """Extract display text from template data while skipping CSS and Data URIs."""
+    parts: list[str] = []
+    stack: list[Any] = [value]
+    while stack:
+        item = stack.pop()
+        if isinstance(item, str):
+            if not item or item.startswith("data:"):
+                continue
+            cleaned = _DATA_URI_RE.sub("", item) if "data:" in item else item
+            parts.append(html.unescape(cleaned))
+        elif isinstance(item, dict):
+            for k, v in item.items():
+                if k == "base_css":
+                    continue
+                stack.append(v)
+        elif isinstance(item, (list, tuple)):
+            stack.extend(item)
+    return "\n".join(parts)
+
+
+def _extract_template_text(tmpl_str: str) -> str:
+    """Extract static template copy outside ``<style>`` blocks for font subsetting."""
+    if not tmpl_str:
+        return ""
+    without_style = _STYLE_BLOCK_RE.sub("", tmpl_str)
+    without_data = (
+        _DATA_URI_RE.sub("", without_style)
+        if "data:" in without_style
+        else without_style
+    )
+    return html.unescape(without_data)
+
+
+def build_bundled_cjk_font_css(
+    text: str,
+    *,
+    font_path: Path = CJK_FONT_PATH,
+    logger: Any = None,
+) -> str:
+    """Build an inline ``@font-face`` rule subsetted from the bundled Source Han Sans font.
+
+    Subsets the bundled variable font to characters present in ``text`` (plus printable
+    ASCII and common punctuation) so every rendered card embeds crisp Source Han Sans
+    glyphs while keeping the HTML payload compact for both local and remote T2I services.
+
+    Args:
+        text: Rendered card text whose characters should be preserved in the subset.
+        font_path: Path to the bundled CJK font file.
+        logger: Optional logger for diagnostics.
+
+    Returns:
+        A CSS ``@font-face`` declaration string, or an empty string if unavailable.
+    """
+    global _MISSING_FONTTOOLS_WARNED
+    if not font_path.is_file():
+        return ""
+
+    active_logger = logger or astrbot_logger
+    try:
+        from fontTools.subset import Options, Subsetter
+        from fontTools.ttLib import TTFont
+    except ImportError:
+        size = font_path.stat().st_size
+        if size <= _MAX_UNSUBSETTED_FONT_BYTES:
+            b64 = base64.b64encode(font_path.read_bytes()).decode("ascii")
+            is_woff2 = font_path.suffix.lower() == ".woff2"
+            mime = "font/woff2" if is_woff2 else "font/ttf"
+            fmt = "woff2" if is_woff2 else "truetype"
+            return (
+                f'@font-face {{ font-family: "{CJK_FONT_FAMILY}"; '
+                f'src: url("data:{mime};base64,{b64}") format("{fmt}"); '
+                "font-style: normal; font-display: swap; }\n"
+            )
+        if not _MISSING_FONTTOOLS_WARNED:
+            _MISSING_FONTTOOLS_WARNED = True
+            active_logger.warning(
+                "fonttools is not installed; skipping bundled CJK font (%s) to avoid oversized payloads. "
+                "Install fonttools[woff] to enable per-card subsetting.",
+                font_path.name,
+            )
+        return ""
+
+    subset_chars = "".join(sorted(set(_BASE_FONT_CHARS + text)))
+    font = None
+    try:
+        font = TTFont(font_path, lazy=True)
+        is_variable = "fvar" in font
+        opts = Options()
+        opts.layout_features = ["kern", "liga", "ccmp", "locl", "calt"]
+        opts.hinting = False
+        opts.drop_tables += ["vhea", "vmtx", "VVAR", "BASE"]
+        subsetter = Subsetter(options=opts)
+        subsetter.populate(text=subset_chars)
+        subsetter.subset(font)
+
+        if _has_woff2_encoder():
+            font.flavor = "woff2"
+            mime, fmt = "font/woff2", "woff2"
+        else:
+            font.flavor = None
+            mime, fmt = "font/ttf", "truetype"
+
+        buf = io.BytesIO()
+        font.save(buf)
+        b64 = base64.b64encode(buf.getvalue()).decode("ascii")
+        weight_decl = "font-weight: 100 900; " if is_variable else ""
+        return (
+            f'@font-face {{ font-family: "{CJK_FONT_FAMILY}"; '
+            f'src: url("data:{mime};base64,{b64}") format("{fmt}"); '
+            f"{weight_decl}font-style: normal; font-display: swap; }}\n"
+        )
+    except Exception as exc:
+        active_logger.warning(
+            "Bundled CJK font subsetting failed (%s): %s", font_path.name, exc
+        )
+        return ""
+    finally:
+        if font is not None:
+            font.close()
 
 
 def _truncate_text(text: str, limit: int) -> str:
@@ -211,6 +355,17 @@ class CardRenderer:
             )
         return self._base_css_cache
 
+    async def _build_card_css(self, *, tmpl_str: str, data: dict[str, Any]) -> str:
+        dynamic_text = _collect_dynamic_text(data)
+        cjk_text = f"{_extract_template_text(tmpl_str)}\n{dynamic_text}"
+        cjk_css = await asyncio.to_thread(
+            build_bundled_cjk_font_css, cjk_text, logger=self._logger
+        )
+        emoji_css = (
+            self._load_emoji_font_css() if contains_emoji_or_flag(dynamic_text) else ""
+        )
+        return cjk_css + emoji_css + self._load_base_css()
+
     async def _fetch_data_uri(
         self,
         url: str,
@@ -254,7 +409,9 @@ class CardRenderer:
                 self._logger.debug("Inline image fetch skipped (%s): %s", url, exc)
             return ""
 
-    async def _build_template_data(self, content: ParsedContent) -> dict[str, Any]:
+    async def _build_template_data(
+        self, content: ParsedContent, *, tmpl_str: str = ""
+    ) -> dict[str, Any]:
         pcfg = self._config.for_platform(content.platform)
         use_proxy = content.platform in OVERSEAS_PLATFORMS
         img_quality = self._config.image_quality
@@ -380,21 +537,8 @@ class CardRenderer:
             for item in comments_payload:
                 item["avatar"] = ""
 
-        combined_text = " ".join(
-            [
-                content.title,
-                content.author_name,
-                body_text,
-                content.summary_text,
-                *(c["text"] for c in comments_payload),
-            ]
-        )
-        base_css = self._load_base_css()
-        if contains_emoji_or_flag(combined_text):
-            base_css = self._load_emoji_font_css() + base_css
-
-        return {
-            "base_css": base_css,
+        data: dict[str, Any] = {
+            "base_css": "",
             "brand_color": PLATFORM_BRAND_COLORS.get(content.platform, "#334155"),
             "platform": content.platform,
             "platform_name": content.platform_name,
@@ -421,6 +565,11 @@ class CardRenderer:
             "comments": comments_payload,
             "extra": content.extra,
         }
+        effective_tmpl = tmpl_str or self._load_template(content.platform)
+        data["base_css"] = await self._build_card_css(
+            tmpl_str=effective_tmpl, data=data
+        )
+        return data
 
     async def download_attachments(
         self, content: ParsedContent
@@ -610,14 +759,17 @@ class CardRenderer:
                 full_data = await build_full_content_data(
                     content=content,
                     http_client=self._http,
-                    base_css=self._load_base_css(),
-                    emoji_font_css=self._load_emoji_font_css(),
+                    base_css="",
+                    emoji_font_css="",
                     uri_budget=uri_budget,
                     quality=jpeg_q,
                     strip_sensitive_fn=_strip_sensitive_headers,
                     compress_fn=_compress_to_data_uri,
                     contains_emoji_fn=contains_emoji_or_flag,
                     logger=self._logger,
+                )
+                full_data["base_css"] = await self._build_card_css(
+                    tmpl_str=full_tmpl, data=full_data
                 )
                 full_rendered = await self._plugin.html_render(
                     full_tmpl,
@@ -664,7 +816,7 @@ class CardRenderer:
         if need_brief_card and pcfg.prefer_html_render:
             try:
                 tmpl = self._load_template(content.platform)
-                data = await self._build_template_data(content)
+                data = await self._build_template_data(content, tmpl_str=tmpl)
                 rendered = await self._plugin.html_render(
                     tmpl,
                     data,
@@ -716,7 +868,7 @@ class CardRenderer:
                     try:
                         extra_tmpl = self._load_template(tmpl_name)
                         extra_data = {
-                            "base_css": self._load_base_css(),
+                            "base_css": "",
                             "platform": content.platform,
                             "platform_name": content.platform_name,
                             "title": extra_spec.get("title") or content.title,
@@ -725,6 +877,9 @@ class CardRenderer:
                             "subtitle": extra_spec.get("subtitle") or "",
                             "_extra_index": extra_idx,
                         }
+                        extra_data["base_css"] = await self._build_card_css(
+                            tmpl_str=extra_tmpl, data=extra_data
+                        )
                         extra_rendered = await self._plugin.html_render(
                             extra_tmpl,
                             extra_data,

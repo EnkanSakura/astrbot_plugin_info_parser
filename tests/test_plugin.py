@@ -40,6 +40,7 @@ from astrbot_plugin_info_parser.core.extractor import (
 from astrbot_plugin_info_parser.core.http_client import is_safe_http_url
 from astrbot_plugin_info_parser.core.html_sanitize import sanitize_rich_html
 from astrbot_plugin_info_parser.core.models import (
+    CommentItem,
     DownloadedMedia,
     ExtractedSource,
     ParsedContent,
@@ -1294,4 +1295,89 @@ async def test_audit_fixes_async_dns_clear_cookie_zhihu_fallback_and_clean_html(
         data = await resp.get_json()
         assert data["ok"] is True
         assert raw_cfg["cookies"]["github_token"] == ""
+
+
+@pytest.mark.asyncio
+async def test_bundled_source_han_sans_font_css_and_order(tmp_path: Path) -> None:
+    """Bundled Source Han Sans subsets cleanly, precedes sans-serif, and keeps Twemoji last."""
+    import base64
+    import io
+
+    from fontTools.ttLib import TTFont
+
+    from astrbot_plugin_info_parser.core.renderer import (
+        CJK_FONT_FAMILY,
+        CJK_FONT_PATH,
+        build_bundled_cjk_font_css,
+    )
+
+    assert CJK_FONT_PATH.is_file(), f"Missing bundled font: {CJK_FONT_PATH}"
+
+    base_css = (PLUGIN_ROOT / "templates" / "_base.css").read_text(encoding="utf-8")
+    m_ff = re.search(r"font-family:\s*([^;]+);", base_css)
+    assert m_ff is not None
+    families = [f.strip().strip('"') for f in m_ff.group(1).split(",")]
+    assert families[0] == CJK_FONT_FAMILY
+    assert families.index("sans-serif") < families.index("TwemojiBundled")
+
+    css = build_bundled_cjk_font_css("白蛇相簿2 #雷蛇 BV1tuSgzDEoX ジェドディス 00:53")
+    assert f'font-family: "{CJK_FONT_FAMILY}"' in css
+    assert "font-weight: 100 900;" in css
+    m_uri = re.search(r"data:font/(woff2|ttf);base64,([A-Za-z0-9+/=]+)", css)
+    assert m_uri is not None
+    raw_subset = base64.b64decode(m_uri.group(2))
+    assert len(raw_subset) < 250_000  # compact per-card subset, never full 17 MB font
+
+    subset_font = TTFont(io.BytesIO(raw_subset))
+    try:
+        cmap = subset_font.getBestCmap()
+        for ch in ("0", "9", "#", "*", "白", "蛇", "簿", "ジ", "ェ", "×"):
+            assert ord(ch) in cmap, f"Missing glyph in subset: {ch!r}"
+        assert "fvar" in subset_font
+    finally:
+        subset_font.close()
+
+    # Verify CardRenderer injects SourceHanSansBundled always and TwemojiBundled only with emoji.
+    cfg = PluginConfig({})
+    renderer = CardRenderer(
+        plugin=_FakePlugin(),
+        config=cfg,
+        http_client=AsyncMock(),
+        temp_manager=SimpleNamespace(allocate_path=lambda s: tmp_path / f"f{s}"),  # type: ignore[arg-type]
+        logger=types.SimpleNamespace(
+            warning=lambda *_: None, debug=lambda *_: None, info=lambda *_: None
+        ),  # type: ignore[arg-type]
+    )
+    plain_content = ParsedContent(
+        platform="bilibili",
+        platform_name="B站",
+        content_type="视频",
+        url="https://www.bilibili.com/video/BV1tuSgzDEoX",
+        title="白色相簿2",
+        author_name="Razer雷蛇",
+        tags=["雷蛇", "白色相簿2"],
+    )
+    plain_data = await renderer._build_template_data(plain_content)
+    assert f'font-family: "{CJK_FONT_FAMILY}"' in plain_data["base_css"]
+    assert 'font-family: "TwemojiBundled"' not in plain_data["base_css"]
+
+    emoji_content = ParsedContent(
+        platform="bilibili",
+        platform_name="B站",
+        content_type="视频",
+        url="https://www.bilibili.com/video/BV1tuSgzDEoX",
+        title="❄️白蛇相簿🎄",
+        author_name="Razer雷蛇",
+        comments=[
+            CommentItem(
+                author="ジェドディス",
+                text="https://b23.tv/BV1LCUhBNE2Q",
+                likes="👍 2",
+            )
+        ],
+    )
+    emoji_data = await renderer._build_template_data(emoji_content)
+    assert f'font-family: "{CJK_FONT_FAMILY}"' in emoji_data["base_css"]
+    assert 'font-family: "TwemojiBundled"' in emoji_data["base_css"]
+
 
