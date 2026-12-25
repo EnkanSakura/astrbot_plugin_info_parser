@@ -1,7 +1,7 @@
 name: astrbot_plugin_info_parser
-display_name: 媒体解析
+display_name: 内容解析
 desc: 自动识别分享链接、QQ小程序、JSON/XML卡片，以仿平台原生风格卡片图或合并转发聊天记录回发至原对话。
-version: v1.0.0
+version: v1.0.1
 author: EnkanSakura
 repo: "https://github.com/EnkanSakura/astrbot_plugin_info_parser"
 astrbot_version: ">=4.16,<5"
